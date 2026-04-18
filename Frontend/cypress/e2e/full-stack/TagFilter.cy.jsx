@@ -1,27 +1,34 @@
-// Requires `make dev` running (needs /auth/test-login/, /auth/test-tag/, gated on DEBUG).
+// Requires `make dev` running (needs DEBUG-gated /auth/test-* endpoints).
 
 describe("Trainee tag filter", () => {
-  const traineeEmail = "tag-filter-e2e@example.com";
+  const traineeEmail = "tag-filter-trainee@example.com";
+  const v1Email = "tag-filter-v1@example.com";
+  const v2Email = "tag-filter-v2@example.com";
   const pythonSlot = "2026-04-24T10:00:00Z";
   const javaSlot = "2026-04-25T11:00:00Z";
 
-  beforeEach(() => {
-    cy.loginAsTestUser({
-      email: traineeEmail,
-      name: "Tag Filter E2E",
-      role: "trainee",
-    });
+  const seedVolunteerWithTag = (email, name, tag, start_time) => {
+    cy.loginAsTestUser({ email, name, role: "volunteer" });
     cy.clearSlotRules();
+    cy.setUserTags({ email, tagIds: [tag.id] });
+    cy.seedSlotRule({ start_time });
+  };
 
+  beforeEach(() => {
     cy.seedTag({ name: "Python", category: "language" }).then((python) => {
       cy.seedTag({ name: "Java", category: "language" }).then((java) => {
-        cy.seedSlotRule({ start_time: pythonSlot, tags: [python.id] });
-        cy.seedSlotRule({ start_time: javaSlot, tags: [java.id] });
+        seedVolunteerWithTag(v1Email, "Volunteer 1", python, pythonSlot);
+        seedVolunteerWithTag(v2Email, "Volunteer 2", java, javaSlot);
+        cy.loginAsTestUser({
+          email: traineeEmail,
+          name: "Tag Filter Trainee",
+          role: "trainee",
+        });
       });
     });
   });
 
-  it("renders a chip per tag present in available slots", () => {
+  it("renders a chip per tag present on the volunteers with slots", () => {
     cy.visit("/trainee-booking");
     cy.contains("button", "Python").should("be.visible");
     cy.contains("button", "Java").should("be.visible");
