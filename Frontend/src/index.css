@@ -124,6 +124,30 @@
     @apply flex flex-col gap-2 border-b border-border-color p-4;
   }
 
+  .profile-tags {
+    @apply flex flex-col gap-5 p-6;
+  }
+
+  .profile-tags-heading {
+    @apply text-2xl font-bold text-main;
+  }
+
+  .profile-tags-subtitle {
+    @apply text-sm text-muted;
+  }
+
+  .profile-tags-list {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .profile-tags-actions {
+    @apply flex items-center gap-4;
+  }
+
+  .profile-tags-saved {
+    @apply text-sm font-medium text-brand-blue;
+  }
+
   .group-filter-title {
     @apply text-sm font-bold uppercase tracking-wider text-muted;
   }

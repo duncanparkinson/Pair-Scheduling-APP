@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../api/axiosClient";
+import { ActionBtn } from "../elements/Button";
 
 const ProfileTags = () => {
   const [allTags, setAllTags] = useState(null);
@@ -35,10 +36,14 @@ const ProfileTags = () => {
 
   return (
     <div className="booking-box booking-box-stacked">
-      <div className="group-filter">
-        <h1 className="group-filter-title">Your tags</h1>
-        <p>Select the tags that describe you.</p>
-        <div className="group-filter-list">
+      <div className="profile-tags">
+        <div>
+          <h1 className="profile-tags-heading">Your tags</h1>
+          <p className="profile-tags-subtitle">
+            Select the tags that describe you.
+          </p>
+        </div>
+        <div className="profile-tags-list">
           {allTags.map((tag) => (
             <button
               key={tag.id}
@@ -51,11 +56,15 @@ const ProfileTags = () => {
             </button>
           ))}
         </div>
-        <div className="mt-3">
-          <button className="btn-primary" onClick={save}>
+        <div className="profile-tags-actions">
+          <ActionBtn additionalBtnClass="btn-primary" onClick={save}>
             Save tags
-          </button>
-          {savedMessage && <span className="ml-3">{savedMessage}</span>}
+          </ActionBtn>
+          {savedMessage && (
+            <span className="profile-tags-saved" role="status">
+              {savedMessage}
+            </span>
+          )}
         </div>
       </div>
     </div>
