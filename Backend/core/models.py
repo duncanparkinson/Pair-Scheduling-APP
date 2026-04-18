@@ -6,6 +6,23 @@ from django.db import models
 from django.db.models import Q
 
 
+class Tag(models.Model):
+    name = models.CharField(max_length=50)
+    category = models.CharField(max_length=20)
+
+    class Meta:
+        ordering = ["category", "name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["name", "category"],
+                name="unique_tag_name_category",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.category}:{self.name}"
+
+
 class User(AbstractUser):
     ROLE_CHOICES = [
         ("volunteer", "Volunteer"),
@@ -34,6 +51,7 @@ class User(AbstractUser):
     )
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default="trainee")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="active")
+    tags = models.ManyToManyField(Tag, related_name="users", blank=True)
 
     def __str__(self):
         return self.email or self.username
