@@ -68,7 +68,11 @@
   /* TRAINEE BOOKING */
   /* outer div */
   .booking-box {
-    @apply m-10 flex min-h-[400px] w-full max-w-[1080px] flex-col overflow-hidden rounded-2xl border border-border-color bg-white shadow-sm;
+    @apply m-10 flex min-h-[400px] w-full max-w-[1080px] overflow-hidden rounded-2xl border border-border-color bg-white shadow-sm;
+  }
+
+  .booking-box.booking-box-stacked {
+    @apply flex-col;
   }
 
   .booking-row {

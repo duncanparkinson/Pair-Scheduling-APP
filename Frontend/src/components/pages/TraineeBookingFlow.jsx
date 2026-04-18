@@ -216,7 +216,7 @@ const TraineeBookingFlow = () => {
   };
 
   return (
-    <div className="booking-box">
+    <div className="booking-box booking-box-stacked">
       {isConfirmationPage ? (
         <div className="conf-page-div">
           <BookingConfirmation
