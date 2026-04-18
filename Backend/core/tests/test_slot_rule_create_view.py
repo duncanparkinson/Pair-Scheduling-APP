@@ -2,7 +2,7 @@ import pytest
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from core.models import SlotRule, User
+from core.models import SlotRule, Tag, User
 
 
 @pytest.fixture
@@ -177,3 +177,31 @@ class TestSlotRuleCreateView:
             ).count()
             == 1
         )
+
+    def test_create_attaches_tags(self, api_client, user):
+        api_client.force_authenticate(user=user)
+        python = Tag.objects.create(name="Python", category="language")
+        pairing = Tag.objects.create(name="pairing", category="activity")
+        payload = {
+            "start_time": "2026-05-01T10:00:00Z",
+            "tags": [python.id, pairing.id],
+        }
+        response = api_client.post(self.get_url(), payload, format="json")
+        assert response.status_code == 201
+        rule = SlotRule.objects.get(id=response.data["id"])
+        assert set(rule.tags.all()) == {python, pairing}
+
+    def test_tags_default_to_empty(self, api_client, user):
+        api_client.force_authenticate(user=user)
+        payload = {"start_time": "2026-05-01T10:00:00Z"}
+        response = api_client.post(self.get_url(), payload, format="json")
+        assert response.status_code == 201
+        rule = SlotRule.objects.get(id=response.data["id"])
+        assert rule.tags.count() == 0
+
+    def test_unknown_tag_id_rejected(self, api_client, user):
+        api_client.force_authenticate(user=user)
+        payload = {"start_time": "2026-05-01T10:00:00Z", "tags": [9999]}
+        response = api_client.post(self.get_url(), payload, format="json")
+        assert response.status_code == 400
+        assert "tags" in response.data
