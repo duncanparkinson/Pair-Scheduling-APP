@@ -45,13 +45,13 @@ Cypress.Commands.add(
 
 Cypress.Commands.add(
   "seedSlotRule",
-  ({ start_time, repeat_until = null, group = "all" }) => {
+  ({ start_time, repeat_until = null, group = "all", tags = [] }) => {
     cy.request(`${apiUrl()}/auth/csrf/`).then((csrfRes) => {
       const token = csrfRes.body.csrfToken;
       cy.request({
         method: "POST",
         url: `${apiUrl()}/api/slot-rules/`,
-        body: { start_time, repeat_until, group },
+        body: { start_time, repeat_until, group, tags },
         headers: { "X-CSRFToken": token },
       }).then((res) => {
         expect(res.status).to.eq(201);
@@ -59,6 +59,19 @@ Cypress.Commands.add(
     });
   }
 );
+
+Cypress.Commands.add("seedTag", ({ name, category }) => {
+  return cy
+    .request({
+      method: "POST",
+      url: `${apiUrl()}/auth/test-tag/`,
+      body: { name, category },
+    })
+    .then((res) => {
+      expect(res.status).to.eq(200);
+      return res.body;
+    });
+});
 
 Cypress.Commands.add("clearSlotRules", () => {
   cy.request(`${apiUrl()}/auth/csrf/`).then((csrfRes) => {
