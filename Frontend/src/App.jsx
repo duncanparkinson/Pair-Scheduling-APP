@@ -1,6 +1,7 @@
 import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 import LandingPage from "./components/pages/LandingPage";
 import TraineeBookingFlow from "./components/pages/TraineeBookingFlow";
+import BookingConfirmationPage from "./components/pages/BookingConfirmationPage";
 import VolunteerDash from "./components/pages/VolunteerDash";
 import NotFound from "./components/pages/NotFound";
 import Navbar from "./components/elements/NavBar";
@@ -25,6 +26,7 @@ const router = createBrowserRouter([
         path: "/trainee-booking",
         children: [
           { index: true, Component: TraineeBookingFlow },
+          { path: "confirmation", Component: BookingConfirmationPage },
           { path: ":selectedDate", Component: TraineeBookingFlow },
           {
             path: ":selectedDate/:selectedTime",

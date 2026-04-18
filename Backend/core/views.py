@@ -68,6 +68,14 @@ class CreateMeetingView(APIView):
         )
 
 
+class BookingDetailView(generics.RetrieveAPIView):
+    serializer_class = BookingSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        return Booking.objects.filter(Q(trainee=user) | Q(volunteer=user))
+
+
 class UserListCreateView(generics.ListCreateAPIView):
     queryset = User.objects.all().order_by("id")
     serializer_class = UserSerializer

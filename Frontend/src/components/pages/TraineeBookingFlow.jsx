@@ -1,12 +1,11 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import SessionDetails from "../groups/SessionDetails";
 import VolunteerSelector from "../groups/VolunteerSelector";
 import Calendar from "../groups/Calendar";
 import TimeSlotGroup from "../groups/TimeSlotGroup";
 import BookingForm from "../groups/BookingForm";
 import api from "../../api/axiosClient";
-import BookingConfirmation from "../groups/BookingConfirmation";
 import { BackBtn } from "../elements/Button";
 import { useAuth } from "../../AuthContext";
 import {
@@ -22,11 +21,9 @@ const TraineeBookingFlow = () => {
   const [allVolunteersData, setAllVolunteersData] = useState(null);
   const [activeVolunteer, setActiveVolunteer] = useState(null);
 
-  const { selectedDate, selectedTime, status, volunteerId, slotRuleId } =
-    useParams();
+  const { selectedDate, selectedTime, volunteerId, slotRuleId } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const isInvalidDate =
     selectedDate !== undefined && !isValidDate(selectedDate);
@@ -159,8 +156,6 @@ const TraineeBookingFlow = () => {
     navigate(`/trainee-booking/${selectedDate}`);
   };
 
-  const isConfirmationPage = status === "confirmation";
-
   const createBookingDetailsObj = (bookingFormData) => {
     if (!volunteerId || !slotRuleId || !selectedDate || !selectedTime) {
       alert("Missing booking details");
@@ -183,8 +178,7 @@ const TraineeBookingFlow = () => {
       .post("/api/create-meeting/", bookingDetailsObj)
       .then((res) => {
         navigate(
-          `/trainee-booking/${selectedDate}/${selectedTime}/confirmation/${volunteerId}/${slotRuleId}`,
-          { state: { meetLink: res.data?.meet_link } }
+          `/trainee-booking/confirmation?bookingId=${res.data?.booking_id}`
         );
       })
       .catch((error) => console.log("Error:", error));
@@ -192,82 +186,62 @@ const TraineeBookingFlow = () => {
 
   return (
     <div className="booking-box">
-      {isConfirmationPage ? (
-        <div className="conf-page-div">
-          <BookingConfirmation
-            selectedDateObj={selectedDateObj}
-            selectedTime={selectedTime}
-            volunteerProps={activeVolunteer}
-            meetLink={location.state?.meetLink}
+      <div className="session-details-col">
+        {activeVolunteer ? (
+          <SessionDetails
+            selectedDateProps={selectedDateObj}
+            activeVolunteerProps={activeVolunteer}
           />
-        </div>
-      ) : (
-        <>
-          <div className="session-details-col">
-            {!isConfirmationPage &&
-              (activeVolunteer ? (
-                <SessionDetails
-                  selectedDateProps={selectedDateObj}
-                  activeVolunteerProps={activeVolunteer}
-                />
-              ) : (
-                <>
-                  <div className="session-details-div">
-                    <h1>Book 1:1 session</h1>
-                    <p className="session-icon-text-line">
-                      Viewing availability from all volunteers
-                    </p>
-                  </div>
-                </>
-              ))}
+        ) : (
+          <div className="session-details-div">
+            <h1>Book 1:1 session</h1>
+            <p className="session-icon-text-line">
+              Viewing availability from all volunteers
+            </p>
+          </div>
+        )}
 
-            {!selectedTime && (
-              <VolunteerSelector
-                volunteers={availableVolunteers}
-                activeVolunteer={activeVolunteer}
-                setActiveVolunteer={setActiveVolunteer}
-              />
-            )}
+        {!selectedTime && (
+          <VolunteerSelector
+            volunteers={availableVolunteers}
+            activeVolunteer={activeVolunteer}
+            setActiveVolunteer={setActiveVolunteer}
+          />
+        )}
+      </div>
+
+      {!selectedTime && (
+        <>
+          <div className="calendar-col">
+            <Calendar
+              selectedDateProps={selectedDateObj}
+              setSelectedDateProps={updateUrlWithDate}
+              availableDates={convertedAllVDataToFrontendFormat.availableDates}
+            />
           </div>
 
-          {!selectedTime && (
-            <>
-              <div className="calendar-col">
-                <Calendar
-                  selectedDateProps={selectedDateObj}
-                  setSelectedDateProps={updateUrlWithDate}
-                  availableDates={
-                    convertedAllVDataToFrontendFormat.availableDates
-                  }
-                />
-              </div>
-
-              <div className="timeslot-col">
-                <TimeSlotGroup
-                  selectedDateProps={selectedDateObj}
-                  setSelectedTimeProps={updateUrlWithTime}
-                  availableTimes={
-                    convertedAllVDataToFrontendFormat.availableTimes
-                  }
-                />
-              </div>
-            </>
-          )}
-
-          {selectedTime && !isConfirmationPage && (
-            <div className="timeslot-col trainee-timeslot-width">
-              <div className="back-btn-div">
-                <BackBtn onClick={handleGoBack} />
-              </div>
-
-              <BookingForm
-                whenFormSubmit={createBookingDetailsObj}
-                trainee={user}
-                key={user?.email || "guest"}
-              />
-            </div>
-          )}
+          <div className="timeslot-col">
+            <TimeSlotGroup
+              selectedDateProps={selectedDateObj}
+              setSelectedTimeProps={updateUrlWithTime}
+              availableTimes={convertedAllVDataToFrontendFormat.availableTimes}
+            />
+          </div>
         </>
+      )}
+
+      {selectedTime && (
+        <div className="timeslot-col trainee-timeslot-width">
+          <div className="back-btn-div">
+            <BackBtn onClick={handleGoBack} />
+          </div>
+
+          <BookingForm
+            whenFormSubmit={createBookingDetailsObj}
+            trainee={user}
+            key={user.email}
+          />
+        </div>
       )}
     </div>
   );
