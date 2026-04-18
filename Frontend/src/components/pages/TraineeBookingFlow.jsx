@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import SessionDetails from "../groups/SessionDetails";
 import VolunteerSelector from "../groups/VolunteerSelector";
 import Calendar from "../groups/Calendar";
@@ -26,6 +26,7 @@ const TraineeBookingFlow = () => {
     useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const isInvalidDate =
     selectedDate !== undefined && !isValidDate(selectedDate);
@@ -180,9 +181,10 @@ const TraineeBookingFlow = () => {
 
     api
       .post("/api/create-meeting/", bookingDetailsObj)
-      .then(() => {
+      .then((res) => {
         navigate(
-          `/trainee-booking/${selectedDate}/${selectedTime}/confirmation/${volunteerId}/${slotRuleId}`
+          `/trainee-booking/${selectedDate}/${selectedTime}/confirmation/${volunteerId}/${slotRuleId}`,
+          { state: { meetLink: res.data?.meet_link } }
         );
       })
       .catch((error) => console.log("Error:", error));
@@ -196,6 +198,7 @@ const TraineeBookingFlow = () => {
             selectedDateObj={selectedDateObj}
             selectedTime={selectedTime}
             volunteerProps={activeVolunteer}
+            meetLink={location.state?.meetLink}
           />
         </div>
       ) : (

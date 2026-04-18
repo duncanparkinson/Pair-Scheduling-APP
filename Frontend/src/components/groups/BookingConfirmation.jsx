@@ -12,6 +12,7 @@ const BookingConfirmation = ({
   selectedDateObj,
   selectedTime,
   volunteerProps,
+  meetLink,
 }) => {
   const formattedDate = selectedDateObj.toLocaleDateString();
 
@@ -58,7 +59,18 @@ const BookingConfirmation = ({
 
         <div className="confirmation-detail-row">
           <Video className="confirmation-detail-icon" />
-          <span className="text-muted">Google Meet link</span>
+          {meetLink ? (
+            <a
+              href={meetLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-brand-blue hover:underline"
+            >
+              Google Meet link
+            </a>
+          ) : (
+            <span className="text-muted">Google Meet link</span>
+          )}
         </div>
       </div>
     </div>
