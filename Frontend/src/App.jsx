@@ -1,6 +1,7 @@
 import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 import LandingPage from "./components/pages/LandingPage";
 import TraineeBookingFlow from "./components/pages/TraineeBookingFlow";
+import ProfileTags from "./components/pages/ProfileTags";
 import VolunteerDash from "./components/pages/VolunteerDash";
 import NotFound from "./components/pages/NotFound";
 import Navbar from "./components/elements/NavBar";
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
     element: <Layout />, // Wrap everything in Layout
     children: [
       { path: "/", Component: LandingPage },
+      { path: "/profile", Component: ProfileTags },
       {
         path: "/trainee-booking",
         children: [
