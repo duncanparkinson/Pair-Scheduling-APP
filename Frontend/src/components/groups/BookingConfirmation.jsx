@@ -7,6 +7,7 @@ import {
   Video,
   Clock,
 } from "lucide-react";
+import Avatar from "../elements/Avatar";
 
 const BookingConfirmation = ({
   selectedDateObj,
@@ -17,7 +18,7 @@ const BookingConfirmation = ({
 
   return (
     <div className="confirmation-container">
-      <img
+      <Avatar
         src={volunteerProps?.img}
         alt="Volunteer Avatar"
         className="avatar-conf"

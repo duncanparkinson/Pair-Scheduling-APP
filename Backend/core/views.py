@@ -87,8 +87,10 @@ class CurrentProfileView(generics.RetrieveUpdateAPIView):
 
 class AvailableSlotsView(APIView):
     def get(self, request):
-        rules = SlotRule.objects.select_related("volunteer").filter(
-            deleted_at__isnull=True
+        rules = (
+            SlotRule.objects.select_related("volunteer")
+            .prefetch_related("volunteer__socialaccount_set")
+            .filter(deleted_at__isnull=True)
         )
 
         user_group = request.user.group

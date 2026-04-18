@@ -1,4 +1,5 @@
 import { Calendar } from "lucide-react";
+import Avatar from "../elements/Avatar";
 
 const VolunteerSessionDetails = ({ onManageAvailabilityClick, user }) => {
   return (
@@ -14,7 +15,7 @@ const VolunteerSessionDetails = ({ onManageAvailabilityClick, user }) => {
         </div>
 
         <div className="avatar-row mt-2">
-          <img src={user?.img} className="avatar" alt="profile avatar" />
+          <Avatar src={user?.img} alt="profile avatar" />
         </div>
         <div className="session-icon-text-line">
           <p>You can view and manage your availability for 1:1 sessions.</p>

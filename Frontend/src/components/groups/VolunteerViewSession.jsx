@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Clock, Video } from "lucide-react";
 import { ActionBtn } from "../elements/Button";
+import Avatar from "../elements/Avatar";
 import { Link, useParams } from "react-router-dom";
 import { bookedSessions } from "../../data/BookedSessions";
 import { traineeDetails } from "../../data/UserData";
@@ -75,14 +76,14 @@ const ViewBooking = ({ deleteBookedSession }) => {
       <div className="view-booking-details-card">
         <div className="session-plus-trainee-details-div">
           <div>
-            <img
+            <Avatar
               src={trainee.img}
+              name={trainee.name}
               alt={
                 trainee.name
                   ? `Profile picture of ${trainee.name}`
                   : "Trainee profile picture"
               }
-              className="avatar"
             />
 
             <p>

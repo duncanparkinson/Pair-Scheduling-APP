@@ -1,4 +1,5 @@
 import { Clock, Video } from "lucide-react";
+import Avatar from "../elements/Avatar";
 
 const SessionDetails = ({ activeVolunteerProps }) => {
   return (
@@ -21,9 +22,9 @@ const SessionDetails = ({ activeVolunteerProps }) => {
 
       <div className="availableVolunteersDiv">
         <div className="avatar-row">
-          <img
+          <Avatar
             src={activeVolunteerProps.img}
-            className="avatar"
+            name={activeVolunteerProps.name}
             alt={
               activeVolunteerProps.name
                 ? `Profile picture of ${activeVolunteerProps.name}`

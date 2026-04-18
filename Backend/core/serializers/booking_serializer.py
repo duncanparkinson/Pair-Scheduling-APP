@@ -62,9 +62,12 @@ class BookingSerializer(serializers.Serializer):
         return booking
 
     def to_representation(self, instance):
+        volunteer = instance.volunteer
         return {
             "id": instance.id,
-            "volunteer_id": instance.volunteer.id,
+            "volunteer_id": volunteer.id,
+            "volunteer_name": volunteer.get_full_name() or volunteer.username,
+            "volunteer_img": volunteer.get_avatar_url(),
             "time_slot": instance.start_time,
             "end_time": instance.start_time + timedelta(hours=1),
             "google_meet_link": instance.google_meet_link,

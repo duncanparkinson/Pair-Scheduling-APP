@@ -38,6 +38,17 @@ class User(AbstractUser):
     def __str__(self):
         return self.email or self.username
 
+    def get_avatar_url(self):
+        account = next(
+            (a for a in self.socialaccount_set.all() if a.provider == "google"),
+            None,
+        )
+        if account:
+            picture = account.extra_data.get("picture")
+            if picture:
+                return picture
+        return "/public/placeholder.png"
+
 
 class SlotRule(models.Model):
     volunteer = models.ForeignKey(

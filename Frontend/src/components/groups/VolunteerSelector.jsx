@@ -1,3 +1,5 @@
+import Avatar from "../elements/Avatar";
+
 const VolunteerSelector = ({
   volunteers,
   activeVolunteer,
@@ -32,10 +34,10 @@ const VolunteerSelector = ({
                 : setActiveVolunteer(volunteer)
             }
           >
-            <img
+            <Avatar
               src={volunteer.img}
               className="volunteer-card-avatar"
-              alt={volunteer.name}
+              name={volunteer.name}
             />
             <p className="volunteer-card-name">{volunteer.name}</p>
           </div>
