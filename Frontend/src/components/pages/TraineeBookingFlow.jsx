@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import SessionDetails from "../groups/SessionDetails";
 import VolunteerSelector from "../groups/VolunteerSelector";
+import GroupFilter from "../groups/GroupFilter";
 import Calendar from "../groups/Calendar";
 import TimeSlotGroup from "../groups/TimeSlotGroup";
 import BookingForm from "../groups/BookingForm";
@@ -21,6 +22,7 @@ import {
 const TraineeBookingFlow = () => {
   const [allVolunteersData, setAllVolunteersData] = useState(null);
   const [activeVolunteer, setActiveVolunteer] = useState(null);
+  const [selectedGroup, setSelectedGroup] = useState(null);
 
   const { selectedDate, selectedTime, status, volunteerId, slotRuleId } =
     useParams();
@@ -74,9 +76,17 @@ const TraineeBookingFlow = () => {
     );
   }
 
+  const availableGroups = [
+    ...new Set(allVolunteersData.map((slot) => slot.group).filter(Boolean)),
+  ];
+
+  const groupFilteredData = selectedGroup
+    ? allVolunteersData.filter((slot) => slot.group === selectedGroup)
+    : allVolunteersData;
+
   const availableVolunteers = [
     ...new Map(
-      allVolunteersData.map((slot) => [
+      groupFilteredData.map((slot) => [
         slot.volunteer_id,
         {
           id: slot.volunteer_id,
@@ -103,10 +113,10 @@ const TraineeBookingFlow = () => {
   const seenTimes = new Set();
 
   const slotsToProcess = activeVolunteer
-    ? allVolunteersData.filter(
+    ? groupFilteredData.filter(
         (slot) => String(slot.volunteer_id) === String(activeVolunteer.id)
       )
-    : allVolunteersData;
+    : groupFilteredData;
 
   const sortedSlots = [...slotsToProcess].sort(
     (a, b) => new Date(a.start_time) - new Date(b.start_time)
@@ -152,6 +162,11 @@ const TraineeBookingFlow = () => {
     navigate(
       `/trainee-booking/${selectedDate}/${time}/pending/${clickedVolunteerId}/${clickedSlotRuleId}`
     );
+  };
+
+  const handleSelectGroup = (group) => {
+    setSelectedGroup(group);
+    setActiveVolunteer(null);
   };
 
   const handleGoBack = () => {
@@ -200,70 +215,79 @@ const TraineeBookingFlow = () => {
         </div>
       ) : (
         <>
-          <div className="session-details-col">
-            {!isConfirmationPage &&
-              (activeVolunteer ? (
-                <SessionDetails
-                  selectedDateProps={selectedDateObj}
-                  activeVolunteerProps={activeVolunteer}
+          {!selectedTime && (
+            <GroupFilter
+              groups={availableGroups}
+              selectedGroup={selectedGroup}
+              setSelectedGroup={handleSelectGroup}
+            />
+          )}
+          <div className="booking-row">
+            <div className="session-details-col">
+              {!isConfirmationPage &&
+                (activeVolunteer ? (
+                  <SessionDetails
+                    selectedDateProps={selectedDateObj}
+                    activeVolunteerProps={activeVolunteer}
+                  />
+                ) : (
+                  <>
+                    <div className="session-details-div">
+                      <h1>Book 1:1 session</h1>
+                      <p className="session-icon-text-line">
+                        Viewing availability from all volunteers
+                      </p>
+                    </div>
+                  </>
+                ))}
+
+              {!selectedTime && (
+                <VolunteerSelector
+                  volunteers={availableVolunteers}
+                  activeVolunteer={activeVolunteer}
+                  setActiveVolunteer={setActiveVolunteer}
                 />
-              ) : (
-                <>
-                  <div className="session-details-div">
-                    <h1>Book 1:1 session</h1>
-                    <p className="session-icon-text-line">
-                      Viewing availability from all volunteers
-                    </p>
-                  </div>
-                </>
-              ))}
+              )}
+            </div>
 
             {!selectedTime && (
-              <VolunteerSelector
-                volunteers={availableVolunteers}
-                activeVolunteer={activeVolunteer}
-                setActiveVolunteer={setActiveVolunteer}
-              />
+              <>
+                <div className="calendar-col">
+                  <Calendar
+                    selectedDateProps={selectedDateObj}
+                    setSelectedDateProps={updateUrlWithDate}
+                    availableDates={
+                      convertedAllVDataToFrontendFormat.availableDates
+                    }
+                  />
+                </div>
+
+                <div className="timeslot-col">
+                  <TimeSlotGroup
+                    selectedDateProps={selectedDateObj}
+                    setSelectedTimeProps={updateUrlWithTime}
+                    availableTimes={
+                      convertedAllVDataToFrontendFormat.availableTimes
+                    }
+                  />
+                </div>
+              </>
+            )}
+
+            {selectedTime && !isConfirmationPage && (
+              <div className="timeslot-col trainee-timeslot-width">
+                <div className="back-btn-div">
+                  <BackBtn onClick={handleGoBack} />
+                </div>
+
+                <BookingForm
+                  whenFormSubmit={createBookingDetailsObj}
+                  trainee={user}
+                  key={user?.email || "guest"}
+                />
+              </div>
             )}
           </div>
-
-          {!selectedTime && (
-            <>
-              <div className="calendar-col">
-                <Calendar
-                  selectedDateProps={selectedDateObj}
-                  setSelectedDateProps={updateUrlWithDate}
-                  availableDates={
-                    convertedAllVDataToFrontendFormat.availableDates
-                  }
-                />
-              </div>
-
-              <div className="timeslot-col">
-                <TimeSlotGroup
-                  selectedDateProps={selectedDateObj}
-                  setSelectedTimeProps={updateUrlWithTime}
-                  availableTimes={
-                    convertedAllVDataToFrontendFormat.availableTimes
-                  }
-                />
-              </div>
-            </>
-          )}
-
-          {selectedTime && !isConfirmationPage && (
-            <div className="timeslot-col trainee-timeslot-width">
-              <div className="back-btn-div">
-                <BackBtn onClick={handleGoBack} />
-              </div>
-
-              <BookingForm
-                whenFormSubmit={createBookingDetailsObj}
-                trainee={user}
-                key={user?.email || "guest"}
-              />
-            </div>
-          )}
         </>
       )}
     </div>

@@ -8,3 +8,4 @@ class AvailableSlotSerializer(serializers.Serializer):
     volunteer_id = serializers.IntegerField()
     name = serializers.CharField()
     img = serializers.CharField()
+    group = serializers.CharField(allow_null=True)

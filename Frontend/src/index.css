@@ -68,7 +68,11 @@
   /* TRAINEE BOOKING */
   /* outer div */
   .booking-box {
-    @apply m-10 flex min-h-[400px] w-full max-w-[1080px] overflow-hidden rounded-2xl border border-border-color bg-white shadow-sm;
+    @apply m-10 flex min-h-[400px] w-full max-w-[1080px] flex-col overflow-hidden rounded-2xl border border-border-color bg-white shadow-sm;
+  }
+
+  .booking-row {
+    @apply flex flex-1;
   }
 
   /* main layout with all section columns*/
@@ -112,6 +116,27 @@
   }
 
   /* VolunteerSelector styles */
+  .group-filter {
+    @apply flex flex-col gap-2 border-b border-border-color p-4;
+  }
+
+  .group-filter-title {
+    @apply text-sm font-bold uppercase tracking-wider text-muted;
+  }
+
+  .group-filter-list {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .group-filter-chip {
+    @apply rounded-full border border-border-color bg-white px-3 py-1 text-sm text-main transition-all;
+    @apply hover:border-brand-blue hover:bg-brand-blue/5;
+  }
+
+  .group-filter-chip.selected {
+    @apply border-brand-blue bg-brand-blue/10;
+  }
+
   .volunteer-selector-div {
     @apply flex flex-col gap-3;
   }
