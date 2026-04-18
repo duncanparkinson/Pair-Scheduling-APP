@@ -90,7 +90,7 @@ class AvailableSlotsView(APIView):
     def get(self, request):
         rules = (
             SlotRule.objects.select_related("volunteer")
-            .prefetch_related("tags")
+            .prefetch_related("volunteer__tags")
             .filter(deleted_at__isnull=True)
         )
 
@@ -117,7 +117,7 @@ class AvailableSlotsView(APIView):
         tags_by_rule_id = {
             rule.id: [
                 {"id": tag.id, "name": tag.name, "category": tag.category}
-                for tag in rule.tags.all()
+                for tag in rule.volunteer.tags.all()
             ]
             for rule in rules
         }

@@ -82,7 +82,6 @@ class SlotRule(models.Model):
 
     deleted_at = models.DateTimeField(null=True, blank=True, default=None)
 
-    tags = models.ManyToManyField(Tag, related_name="slot_rules", blank=True)
     offered_to_tags = models.ManyToManyField(
         Tag, related_name="offered_slot_rules", blank=True
     )

@@ -11,16 +11,6 @@ def volunteer(db):
 
 @pytest.mark.django_db
 class TestSlotRuleTags:
-    def test_slot_rule_can_have_descriptive_tags(self, volunteer):
-        rule = SlotRule.objects.create(
-            volunteer=volunteer,
-            start_time=datetime(2026, 5, 1, 10, 0, tzinfo=timezone.utc),
-        )
-        python = Tag.objects.create(name="Python", category="language")
-        pairing = Tag.objects.create(name="pairing", category="activity")
-        rule.tags.add(python, pairing)
-        assert set(rule.tags.all()) == {python, pairing}
-
     def test_slot_rule_offered_to_tags_empty_by_default(self, volunteer):
         rule = SlotRule.objects.create(
             volunteer=volunteer,

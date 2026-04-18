@@ -1,13 +1,9 @@
 from rest_framework import serializers
 
-from core.models import SlotRule, Tag
+from core.models import SlotRule
 
 
 class SlotRuleSerializer(serializers.ModelSerializer):
-    tags = serializers.PrimaryKeyRelatedField(
-        many=True, queryset=Tag.objects.all(), required=False
-    )
-
     class Meta:
         model = SlotRule
         fields = [
@@ -16,7 +12,6 @@ class SlotRuleSerializer(serializers.ModelSerializer):
             "start_time",
             "repeat_until",
             "group",
-            "tags",
         ]
         read_only_fields = [
             "id",
@@ -62,10 +57,7 @@ class SlotRuleSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        tags = validated_data.pop("tags", [])
         slot_rule = SlotRule(**validated_data)
         slot_rule.full_clean()
         slot_rule.save()
-        if tags:
-            slot_rule.tags.set(tags)
         return slot_rule
