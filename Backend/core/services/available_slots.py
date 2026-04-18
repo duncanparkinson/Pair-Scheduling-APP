@@ -11,9 +11,11 @@ class AvailableSlot:
     group: str | None
     name: str
     img: str | None
+    tags: list
 
 
-def build_available_slots(rules, beginning_of_booking_window):
+def build_available_slots(rules, beginning_of_booking_window, tags_by_rule_id=None):
+    tags_by_rule_id = tags_by_rule_id or {}
     slots = []
     for rule in rules:
         for start_time in rule.occurrence_start_times():
@@ -29,6 +31,7 @@ def build_available_slots(rules, beginning_of_booking_window):
                     name=rule.volunteer.get_full_name()
                     or rule.volunteer.get_username(),
                     img="/public/placeholder.png",
+                    tags=tags_by_rule_id.get(rule.id, []),
                 )
             )
     return slots

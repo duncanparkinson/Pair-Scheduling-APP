@@ -9,3 +9,4 @@ class AvailableSlotSerializer(serializers.Serializer):
     name = serializers.CharField()
     img = serializers.CharField()
     group = serializers.CharField(allow_null=True)
+    tags = serializers.ListField(child=serializers.DictField())

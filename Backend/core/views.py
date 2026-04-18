@@ -88,8 +88,10 @@ class CurrentProfileView(generics.RetrieveUpdateAPIView):
 
 class AvailableSlotsView(APIView):
     def get(self, request):
-        rules = SlotRule.objects.select_related("volunteer").filter(
-            deleted_at__isnull=True
+        rules = (
+            SlotRule.objects.select_related("volunteer")
+            .prefetch_related("tags")
+            .filter(deleted_at__isnull=True)
         )
 
         user_group = request.user.group
@@ -111,7 +113,15 @@ class AvailableSlotsView(APIView):
         if role:
             rules = rules.filter(volunteer__role=role)
 
-        slots = build_available_slots(rules, timezone.now())
+        rules = list(rules)
+        tags_by_rule_id = {
+            rule.id: [
+                {"id": tag.id, "name": tag.name, "category": tag.category}
+                for tag in rule.tags.all()
+            ]
+            for rule in rules
+        }
+        slots = build_available_slots(rules, timezone.now(), tags_by_rule_id)
 
         booked_pairs = set(
             Booking.objects.filter(

@@ -41,6 +41,20 @@ def test_one_off_slot():
     assert slots[0].volunteer_id == rule.volunteer_id
     assert slots[0].slot_rule_id == rule.id
     assert slots[0].group == "itd"
+    assert slots[0].tags == []
+
+
+def test_tags_attached_to_slot_from_lookup():
+    rule = make_slot_rule(rule_id=7)
+    tag_values = [{"id": 1, "name": "Python", "category": "language"}]
+    slots = build_available_slots([rule], NOW, tags_by_rule_id={7: tag_values})
+    assert slots[0].tags == tag_values
+
+
+def test_tags_default_empty_when_no_lookup_entry():
+    rule = make_slot_rule(rule_id=7)
+    slots = build_available_slots([rule], NOW, tags_by_rule_id={99: []})
+    assert slots[0].tags == []
 
 
 def test_multiple_one_off_slots():
