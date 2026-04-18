@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import SessionDetails from "../groups/SessionDetails";
 import VolunteerSelector from "../groups/VolunteerSelector";
-import GroupFilter from "../groups/GroupFilter";
+import TagFilter from "../groups/TagFilter";
 import Calendar from "../groups/Calendar";
 import TimeSlotGroup from "../groups/TimeSlotGroup";
 import BookingForm from "../groups/BookingForm";
@@ -22,7 +22,7 @@ import {
 const TraineeBookingFlow = () => {
   const [allVolunteersData, setAllVolunteersData] = useState(null);
   const [activeVolunteer, setActiveVolunteer] = useState(null);
-  const [selectedGroup, setSelectedGroup] = useState(null);
+  const [selectedTagIds, setSelectedTagIds] = useState([]);
 
   const { selectedDate, selectedTime, status, volunteerId, slotRuleId } =
     useParams();
@@ -76,17 +76,25 @@ const TraineeBookingFlow = () => {
     );
   }
 
-  const availableGroups = [
-    ...new Set(allVolunteersData.map((slot) => slot.group).filter(Boolean)),
+  const availableTags = [
+    ...new Map(
+      allVolunteersData
+        .flatMap((slot) => slot.tags || [])
+        .map((tag) => [tag.id, tag])
+    ).values(),
   ];
 
-  const groupFilteredData = selectedGroup
-    ? allVolunteersData.filter((slot) => slot.group === selectedGroup)
-    : allVolunteersData;
+  const tagFilteredData =
+    selectedTagIds.length === 0
+      ? allVolunteersData
+      : allVolunteersData.filter((slot) => {
+          const slotTagIds = (slot.tags || []).map((t) => t.id);
+          return selectedTagIds.every((id) => slotTagIds.includes(id));
+        });
 
   const availableVolunteers = [
     ...new Map(
-      groupFilteredData.map((slot) => [
+      tagFilteredData.map((slot) => [
         slot.volunteer_id,
         {
           id: slot.volunteer_id,
@@ -113,10 +121,10 @@ const TraineeBookingFlow = () => {
   const seenTimes = new Set();
 
   const slotsToProcess = activeVolunteer
-    ? groupFilteredData.filter(
+    ? tagFilteredData.filter(
         (slot) => String(slot.volunteer_id) === String(activeVolunteer.id)
       )
-    : groupFilteredData;
+    : tagFilteredData;
 
   const sortedSlots = [...slotsToProcess].sort(
     (a, b) => new Date(a.start_time) - new Date(b.start_time)
@@ -164,9 +172,13 @@ const TraineeBookingFlow = () => {
     );
   };
 
-  const handleSelectGroup = (group) => {
-    setSelectedGroup(group);
+  const toggleTag = (tagId) => {
     setActiveVolunteer(null);
+    setSelectedTagIds((current) =>
+      current.includes(tagId)
+        ? current.filter((id) => id !== tagId)
+        : [...current, tagId]
+    );
   };
 
   const handleGoBack = () => {
@@ -216,10 +228,10 @@ const TraineeBookingFlow = () => {
       ) : (
         <>
           {!selectedTime && (
-            <GroupFilter
-              groups={availableGroups}
-              selectedGroup={selectedGroup}
-              setSelectedGroup={handleSelectGroup}
+            <TagFilter
+              tags={availableTags}
+              selectedTagIds={selectedTagIds}
+              toggleTag={toggleTag}
             />
           )}
           <div className="booking-row">

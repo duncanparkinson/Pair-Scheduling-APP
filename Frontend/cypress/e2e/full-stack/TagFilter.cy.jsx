@@ -2,8 +2,8 @@
 
 describe("Trainee tag filter", () => {
   const traineeEmail = "tag-filter-e2e@example.com";
-  const pythonSlot = "2026-05-04T10:00:00Z";
-  const javaSlot = "2026-05-05T11:00:00Z";
+  const pythonSlot = "2026-04-24T10:00:00Z";
+  const javaSlot = "2026-04-25T11:00:00Z";
 
   beforeEach(() => {
     cy.loginAsTestUser({
@@ -32,8 +32,8 @@ describe("Trainee tag filter", () => {
 
     cy.contains("button", "Python").click();
 
-    cy.contains(".cal-day-available", "4").should("exist");
-    cy.contains(".cal-day-available", "5").should("not.exist");
+    cy.contains(".cal-day-available", "24").should("exist");
+    cy.contains(".cal-day-available", "25").should("not.exist");
   });
 
   it("restores all dates when the chip is cleared", () => {
@@ -42,7 +42,7 @@ describe("Trainee tag filter", () => {
     cy.contains("button", "Python").click();
     cy.contains("button", "Python").click();
 
-    cy.contains(".cal-day-available", "4").should("exist");
-    cy.contains(".cal-day-available", "5").should("exist");
+    cy.contains(".cal-day-available", "24").should("exist");
+    cy.contains(".cal-day-available", "25").should("exist");
   });
 });
