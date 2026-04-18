@@ -1,9 +1,19 @@
 from rest_framework import serializers
 
-from .models import User
+from .models import Tag, User
+from .serializers.tag_serializer import TagSerializer
 
 
 class UserSerializer(serializers.ModelSerializer):
+    tags = TagSerializer(many=True, read_only=True)
+    tag_ids = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Tag.objects.all(),
+        write_only=True,
+        required=False,
+        source="tags",
+    )
+
     class Meta:
         model = User
 
@@ -22,6 +32,8 @@ class UserSerializer(serializers.ModelSerializer):
             "is_active",
             "is_staff",
             "is_superuser",
+            "tags",
+            "tag_ids",
         ]
 
         read_only_fields = [
@@ -74,6 +86,7 @@ class UserSerializer(serializers.ModelSerializer):
         This method is used when
         POST /api/users/  (for testing because users will be created via Google auth)
         """
+        tags = validated_data.pop("tags", None)
         user = User(**validated_data)
 
         # Prevent password-based login
@@ -82,4 +95,14 @@ class UserSerializer(serializers.ModelSerializer):
         # Save user to database
         user.save()
 
+        if tags is not None:
+            user.tags.set(tags)
+
+        return user
+
+    def update(self, instance, validated_data):
+        tags = validated_data.pop("tags", None)
+        user = super().update(instance, validated_data)
+        if tags is not None:
+            user.tags.set(tags)
         return user
