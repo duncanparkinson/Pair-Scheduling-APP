@@ -108,3 +108,25 @@ Frontend runs at: http://127.0.0.1:5173
 2.`npm run cypress:open` -> For E2E tests.
 
 3.`npm run cypress:open -- --component` -> for component tests.
+
+### Full-stack E2E (isolated stack)
+
+Full-stack Cypress specs under `Frontend/cypress/e2e/full-stack/` hit a real backend and write to a database. They run against an isolated stack on separate ports so they never touch the dev database.
+
+From the repo root:
+
+```bash
+make e2e-run         # wipe, start isolated stack, run cypress, tear down
+```
+
+The isolated stack uses the same images as `make dev` but separate containers, volumes, and host ports:
+
+| Service  | Dev port | E2E port |
+| -------- | -------- | -------- |
+| db       | 5432     | 5433     |
+| backend  | 8000     | 8001     |
+| frontend | 5173     | 5174     |
+
+It uses a separate Compose project name (`pairsched-e2e`), so dev and e2e stacks can run at the same time.
+
+Other targets: `make e2e-up` / `e2e-up-build` / `e2e-down` / `e2e-wipe` / `e2e-logs` for manual control.
