@@ -15,10 +15,11 @@ from core.services.available_slots import build_available_slots, exclude_booked_
 from .google_calendar_service import create_google_meeting
 
 # Local Models & Services
-from .models import Booking, SlotRule, User
+from .models import Booking, SlotRule, Tag, User
 from .serializers.available_slot_serializer import AvailableSlotSerializer
 from .serializers.booking_serializer import BookingSerializer
 from .serializers.slot_rule_serializer import SlotRuleSerializer
+from .serializers.tag_serializer import TagSerializer
 
 # Local Serializers
 from .user_serializers import UserSerializer
@@ -137,6 +138,12 @@ class SlotRuleListCreateView(generics.ListCreateAPIView):
     # Always assign the slot rule to the logged-in user
     def perform_create(self, serializer):
         serializer.save(volunteer=self.request.user)
+
+
+class TagListView(generics.ListAPIView):
+    queryset = Tag.objects.all()
+    serializer_class = TagSerializer
+    pagination_class = None
 
 
 class SlotRuleDeleteView(generics.DestroyAPIView):

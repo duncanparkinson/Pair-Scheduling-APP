@@ -6,6 +6,7 @@ from .views import (
     CurrentProfileView,
     SlotRuleDeleteView,
     SlotRuleListCreateView,
+    TagListView,
     UserDetailView,
     UserListCreateView,
 )
@@ -24,4 +25,5 @@ urlpatterns = [
         name="slot-rule-list-create",
     ),
     path("slot-rules/<int:pk>/", SlotRuleDeleteView.as_view(), name="slot-rule-delete"),
+    path("tags/", TagListView.as_view(), name="tag-list"),
 ]
